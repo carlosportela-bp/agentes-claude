@@ -1,0 +1,1 @@
+Os prints (pasta telas/) ficam so no computador do Cadu: Videos\Athenas\athenas-1-para-2-16x9\telas. Eles tem dados de usuarios e nao entram no repositorio.

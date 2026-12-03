@@ -8,3 +8,6 @@ settings.local.json
 *.pfx
 credentials*
 secrets*
+
+# prints de clientes nunca entram no repositório
+motion-referencias/**/telas/
