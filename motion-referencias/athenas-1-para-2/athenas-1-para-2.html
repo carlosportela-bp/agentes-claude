@@ -1,0 +1,321 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!--
+  ATHENAS 1 -> 2.0 · HORIZONTAL 1920x1080 · 43 s · sem voz (texto na tela + trilha do motor + efeitos)
+  CONCEITO: "o traço do 1". Abre com um 1 gigante em tinta azul-marinho. A haste dele vira uma linha azul que
+  nunca sai de cena: vira a lâmina que corta a tela da V1 e revela a V2, o controle de antes/depois, o filete do
+  cartão de legenda, a régua de "novas ferramentas", a linha de varredura do Detector de IA, o divisor das colunas
+  e, no fim, a linha que desenha o "2".
+  ESTILO: editorial clássico sobre papel (#ECE8DF, o mesmo papel da V2), Cormorant Garamond 600 + Inter, tinta
+  #16233F, um acento só (azul Athenas #3E83EC). Molas rápidas (~1,3x), cortes no grid de 0,5 s (120 BPM).
+  Prints reais (telas/): tooltip de URL do navegador removido nas V2 e skills pessoais borradas.
+
+  Tempo       | Tela                                              | Por quê
+  0,0-2,5     | 1 gigante + V1 Escrita · "A Athenas que você já conhece" | gancho: o ponto de partida
+  2,5-5,0     | haste do 1 vira linha, varre e revela V2 · "A Athenas evoluiu" | a virada
+  5,0-8,0     | antes|depois Escrita · "Escrita Inteligente"      | prova lado a lado
+  8,0-11,0    | zoom: chave Só minhas fontes liga · cartão        | recurso novo nº 1
+  11,0-13,5   | zoom: raciocínio + Copiar/Fixar nota · cartão     | recurso novo nº 2
+  13,5-17,0   | antes|depois Humanizador                          | prova lado a lado
+  17,0-20,0   | antes|depois Detector de Plágio BETA              | prova lado a lado
+  20,0-22,0   | janela fecha na régua · "E chegaram novas ferramentas" | respiro / virada 2
+  22,0-25,0   | Detector de IA: varredura revela o resultado, 84% | ferramenta nova
+  25,0-28,0   | zoom: grifos + "Por quê" · cartão                 | explica
+  28,0-30,5   | cursor clica "Humanizar no Humanizador"           | liga as ferramentas
+  30,5-33,5   | Declare Uso de IA · coluna à direita, clica Copiar | ferramenta nova
+  33,5-37,5   | Minhas skills · 6 comandos um por batida          | ferramenta nova
+  37,5-43,0   | janela some na linha, a linha desenha o 2 · CTA   | fecho
+-->
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#ECE8DF}
+  #stage{position:absolute;inset:0;background:#ECE8DF;overflow:hidden}
+  #win{position:absolute;overflow:hidden;background:#F6F5F1;z-index:5;
+       box-shadow:0 28px 70px rgba(22,35,63,.20),0 4px 14px rgba(22,35,63,.10),0 0 0 1px rgba(22,35,63,.12)}
+  .layer{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;visibility:hidden}
+  .layer img{position:absolute;left:0;top:0;width:1920px;height:945px;transform-origin:0 0;display:block}
+  #ring{position:absolute;border:4px solid #3E83EC;border-radius:10px;z-index:20;box-sizing:border-box;opacity:0}
+  #line{position:absolute;z-index:30;border-radius:3px}
+  #veil{position:absolute;inset:0;background:#16233F;opacity:0;z-index:15}
+  #lift{position:absolute;left:0;top:0;width:338px;height:237px;overflow:hidden;z-index:22;transform-origin:0 0;visibility:hidden;border-radius:7px;box-shadow:0 10px 26px rgba(22,35,63,.28),0 0 0 .5px rgba(22,35,63,.15)}
+  #lift img{position:absolute;left:-1296px;top:-188px;width:1920px;height:945px}
+  #lring{position:absolute;left:12px;top:66px;width:100px;height:52px;border:2.5px solid #3E83EC;border-radius:6px;box-sizing:border-box;opacity:0}
+  #flag{position:absolute;left:1418px;top:205px;width:168px;height:182px;background:#16233F;z-index:29;
+        clip-path:polygon(100% 2.7%,100% 52%,8% 100%,0% 82%);transform-origin:100% 20%}
+  #base{position:absolute;left:1496px;top:898px;width:288px;height:34px;background:#16233F;z-index:29;border-radius:2px}
+  #pill{position:absolute;z-index:31;height:54px;border-radius:27px;background:#3E83EC;color:#fff;overflow:hidden;
+        font-family:"Inter",sans-serif;font-weight:700;font-size:26px;line-height:54px}
+  #pill b{position:absolute;top:0;font-weight:700;white-space:nowrap}
+  /* textos */
+  .ink{color:#16233F}
+  .t{font-family:"Cormorant Garamond",serif;font-weight:600;letter-spacing:-.5px;line-height:1.02}
+  .s{font-family:"Inter",sans-serif;font-weight:500;color:#4A5570;line-height:1.25}
+  .band{position:absolute;left:160px;width:1600px;top:62px;text-align:center;z-index:12}
+  .band .t{font-size:82px;white-space:nowrap}
+  .band .sm{overflow:hidden;margin-top:8px}
+  .band .s{font-size:38px;white-space:nowrap}
+  .beta{display:inline-block;font-family:"Inter",sans-serif;font-weight:700;font-size:24px;letter-spacing:3px;color:#3E83EC;
+        border:2px solid #3E83EC;border-radius:8px;padding:5px 10px 3px 13px;margin-left:20px;vertical-align:middle;position:relative;top:-8px;line-height:1}
+  #hook{position:absolute;left:100px;top:96px;z-index:12}
+  #hook .t{font-size:88px;white-space:nowrap}
+  .card{position:absolute;z-index:25;height:178px;background:#FBF9F4;border-radius:0 14px 14px 0;
+        box-shadow:0 18px 44px rgba(22,35,63,.22),0 0 0 1px rgba(22,35,63,.08)}
+  .ct{position:absolute;left:44px;top:30px;z-index:26}
+  .ct .t{font-size:66px;white-space:nowrap}
+  .ct .sm{overflow:hidden;margin-top:6px}
+  .ct .s{font-size:33px;white-space:nowrap}
+  #big{position:absolute;left:0;width:1920px;top:430px;height:200px;overflow:hidden;text-align:center;z-index:12}
+  #big .t{font-size:112px;position:absolute;left:0;right:0;bottom:22px;white-space:nowrap}
+  .col{position:absolute;z-index:12;width:580px}
+  .col .t{font-size:74px}
+  .col .s{font-size:36px;margin-top:22px}
+  .col .sm{overflow:hidden}
+  .cmd{font-family:"Inter",sans-serif;font-weight:600;font-size:44px;color:#16233F;height:62px;line-height:62px;overflow:hidden;letter-spacing:-.5px}
+  .cmd span{display:inline-block}
+  .cmd i{font-style:normal;color:#3E83EC}
+  #two{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:28;pointer-events:none}
+  #endR{position:absolute;left:840px;top:300px;z-index:12}
+  #endR img{width:132px;height:132px;display:block}
+  #endR .t{font-size:104px;margin-top:26px;white-space:nowrap}
+  #endR .sm{overflow:hidden;margin-top:14px}
+  #endR .s{font-size:44px;display:inline-block;position:relative;padding-bottom:16px}
+  #und{position:absolute;left:0;bottom:0;height:6px;border-radius:3px;background:#3E83EC;width:0}
+</style></head><body>
+<div id="stage">
+  <div id="win">
+    <div class="layer" id="L0"><img src="telas/v1_escrita.png"></div>
+    <div class="layer" id="L1"><img src="telas/v2_escrita.png"></div>
+    <div class="layer" id="L2"><img src="telas/v2_revisor.png"></div>
+    <div class="layer" id="A1"><img src="telas/v1_humanizador.png"></div>
+    <div class="layer" id="L3"><img src="telas/v2_humanizador.png"></div>
+    <div class="layer" id="A2"><img src="telas/v1_plagio.png"></div>
+    <div class="layer" id="L4"><img src="telas/v2_plagio.png"></div>
+    <div class="layer" id="L5"><img src="telas/v2_detector_ia.png"></div>
+    <div class="layer" id="L6"><img src="telas/v2_detector_ia_resultado.png"></div>
+    <div class="layer" id="L7"><img src="telas/v2_declare_ia.png"></div>
+    <div class="layer" id="L8"><img src="telas/v2_skills.png"></div>
+    <div id="veil"></div>
+    <div id="ring"></div>
+  </div>
+  <div id="lift"><img src="telas/v2_detector_ia_resultado.png"><i id="lring"></i></div>
+  <div id="flag"></div><div id="base"></div>
+  <div id="line"></div>
+  <div id="pill"><b id="p1">1</b><b id="p2">2.0</b></div>
+  <svg id="two" viewBox="0 0 1920 1080"><path id="twoP" fill="none" stroke="#3E83EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"
+    d="M 262 392 C 262 282 352 222 462 222 C 582 222 662 300 662 400 C 662 500 596 566 482 652 L 252 850 L 702 850"/></svg>
+
+  <div id="hook"><div class="t ink">A Athenas que você já conhece</div></div>
+  <div class="band" id="B2"><div class="t ink">A Athenas evoluiu</div><div class="sm"><div class="s">Veja o que mudou, tela por tela</div></div></div>
+  <div class="band" id="B3"><div class="t ink">Escrita Inteligente</div><div class="sm"><div class="s">Agora com o painel Minhas fontes</div></div></div>
+  <div class="band" id="B6"><div class="t ink">Humanizador</div><div class="sm"><div class="s">Comenta ponto a ponto, com fontes e DOI</div></div></div>
+  <div class="band" id="B7"><div class="t ink">Detector de Plágio<span class="beta">BETA</span></div><div class="sm"><div class="s">Compara com artigos reais e a internet</div></div></div>
+  <div class="band" id="B9"><div class="t ink">Detector de IA<span class="beta">BETA</span></div><div class="sm"><div class="s">Mostra quanto do texto tem padrão de IA</div></div></div>
+
+  <div class="card" id="K1" style="left:1100px;top:842px;width:740px"></div>
+  <div class="ct" id="C4" style="left:1144px;top:872px"><div class="t ink">Só minhas fontes</div><div class="sm"><div class="s">Responde e cita só com o que está aqui</div></div></div>
+  <div class="ct" id="C5" style="left:1144px;top:872px"><div class="t ink">Você vê o raciocínio</div><div class="sm"><div class="s">Copiar e Fixar nota na resposta</div></div></div>
+  <div class="card" id="K2" style="left:80px;top:842px;width:700px"></div>
+  <div class="ct" id="C10" style="left:124px;top:872px"><div class="t ink">Grifa trecho a trecho</div><div class="sm"><div class="s">E explica o porquê de cada um</div></div></div>
+  <div class="ct" id="C11" style="left:124px;top:872px"><div class="t ink">Reescreva com a sua voz</div><div class="sm"><div class="s">No Humanizador, a um clique</div></div></div>
+
+  <div id="big"><div class="t ink" id="bigT">E chegaram novas ferramentas</div></div>
+
+  <div class="col" id="D12" style="left:1290px;top:360px"><div class="t ink">Declare Uso de IA</div><div class="sm"><div class="s">A declaração pronta para o seu trabalho</div></div></div>
+  <div class="col" id="D13" style="left:84px;top:230px"><div class="t ink">Minhas skills<span class="beta">BETA</span></div>
+    <div style="margin-top:26px">
+      <div class="cmd"><span><i>/</i>abnt</span></div><div class="cmd"><span><i>/</i>citar</span></div><div class="cmd"><span><i>/</i>resumo</span></div>
+      <div class="cmd"><span><i>/</i>metodo</span></div><div class="cmd"><span><i>/</i>banca</span></div><div class="cmd"><span><i>/</i>fontes</span></div>
+    </div></div>
+
+  <div id="endR"><img id="emb" src="athenas-emblema.png"><div class="t ink" id="endT">Conheça a Athenas 2.0</div>
+    <div class="sm"><div class="s" id="endS">Acesse com a sua conta de sempre<i id="und"></i></div></div></div>
+</div>
+<script>
+  window.WIDTH = 1920; window.HEIGHT = 1080;
+  window.DURATION = 43;
+  window.MUSIC = "auto";
+  window.MOTION_BLUR = 2;
+  window.SHEET = [1.7, 4.4, 6.6, 10.2, 12.6, 15.8, 18.9, 21.3, 24.1, 26.9, 29.6, 32.9, 37.2, 41.5];
+  window.CUTS = [2.5, 3.0, 5.0, 8.0, 8.7, 11.0, 13.5, 14.0, 17.0, 17.4, 20.0, 22.0, 22.6, 25.0, 28.0, 30.5, 31.0, 33.5, 34.0, 37.5, 38.0];
+
+  const $ = s => document.querySelector(s);
+  const FAST = {damping: 30, stiffness: 300}, SWEEP = {damping: 34, stiffness: 290};
+  // janelas [x, y, w, h, raio]
+  const HOOK = [100, 250, 1300, 640, 14], CMP = [210, 300, 1500, 738, 14], FULL = [0, 0, 1920, 1080, 0],
+        LEFT = [60, 254, 1160, 571, 14], RIGHT = [700, 254, 1160, 571, 14];
+  const winT = MV.track([[0, [-1300, 250, 1300, 640, 14]], [0.12, HOOK], [2.5, CMP], [8.0, FULL], [13.5, CMP],
+    [20.0, [210, 669, 1500, 0, 14]], [21.0, [310, 640, 1300, 0, 14]], [22.0, CMP], [25.0, FULL], [30.5, LEFT],
+    [33.5, RIGHT], [37.5, [700, 254, 0, 571, 14]]], FAST);
+
+  // linha [cx, cy, w, h] em coordenadas do quadro; nasce como a haste do 1
+  const V = (x) => [x, 669, 6, 790];            // linha vertical na janela de comparação
+  const F = (x) => [x, 540, 6, 1120];           // linha vertical em tela cheia
+  const lineT = MV.track([[0, [1640, 932, 120, 0]], [0.05, [1640, 570, 120, 724]],
+    [2.5, V(1710)], [2.95, V(210)], [5.0, V(960)], [6.3, V(870)], [7.2, V(1010)],
+    [8.0, F(3)], [8.7, F(1917)], [9.3, [1103, 931, 6, 178]],
+    [13.5, V(1710)], [14.0, V(210)], [14.7, V(960)],
+    [17.0, V(1710)], [17.4, V(210)], [18.1, V(960)],
+    [20.0, [960, 669, 6, 6]], [20.3, [960, 640, 1300, 6]],
+    [22.0, [960, 300, 1500, 6]], [22.6, [960, 1038, 1500, 6]],
+    [25.0, [83, 931, 6, 6]], [25.25, [83, 931, 6, 178]],
+    [30.5, [57, 540, 6, 611]], [31.0, [1223, 540, 6, 611]], [31.6, [1250, 540, 6, 611]],
+    [33.5, [1863, 540, 6, 611]], [34.0, [697, 540, 6, 611]], [34.6, [672, 540, 6, 611]],
+    [37.75, [262, 392, 14, 14]]], SWEEP);
+  const lineC = MV.track([[0, [22, 35, 63]], [2.5, [62, 131, 236]]], {damping: 30, stiffness: 200});
+  const lineA = MV.track([[0, 1], [38.05, 0]], {damping: 40, stiffness: 600});
+
+  // camadas: top = sequência de telas; aux = telas da V1 que só aparecem por baixo (antes|depois)
+  const Z = [960, 472, 1];
+  const L = {};
+  const mk = (id, rev, keys, o = {}) => (L[id] = {id, el: $("#" + id), img: $("#" + id + " img"), rev, cam: MV.track(keys, FAST), ...o});
+  mk("L0", -1, [[0, Z]]);
+  mk("L1", 2.95, [[0, Z], [8.0, [560, 330, 1.55]]], {dir: "L", clipEnd: 8.6, under: [[-9, "L0"]]});
+  mk("L2", 8.7, [[0, [560, 330, 1.55]], [11.0, [1000, 290, 1.8]], [13.5, Z]], {dir: "R", clipEnd: 9.45, under: [[-9, "L1"]]});
+  mk("A1", -1, [[0, Z]]);
+  mk("L3", 14.0, [[0, Z]], {dir: "L", clipEnd: 17.4, under: [[-9, "L2"], [14.65, "A1"]]});
+  mk("A2", -1, [[0, Z]]);
+  mk("L4", 17.4, [[0, Z]], {dir: "L", clipEnd: 21.0, under: [[-9, "A1"], [18.05, "A2"]]});
+  mk("L5", 21.5, [[0, Z]]);
+  mk("L6", 22.6, [[0, Z], [25.0, [1000, 500, 1.45]], [28.0, [1465, 672, 1.7]]],
+     {dir: "D", clipEnd: 23.4, under: [[-9, "L5"]]});
+  mk("L7", 31.0, [[0, [880, 420, 1.6]], [32.0, [1000, 650, 1.6]]], {dir: "R", clipEnd: 31.55, under: [[-9, "L6"]]});
+  mk("L8", 34.0, [[0, [1088, 608, 2.1]]], {dir: "L", clipEnd: 34.6, under: [[-9, "L7"]]});
+  const TOP = ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"].map(k => L[k]);
+
+  // tela -> janela: escala, foco centrado e preso nas bordas da imagem
+  const map = (w, h, cam) => {
+    const [fx, fy, z] = cam, s = (w / 1920) * z, iw = 1920 * s, ih = 945 * s;
+    let ox = w / 2 - fx * s, oy = h / 2 - fy * s;
+    ox = iw >= w ? Math.min(0, Math.max(w - iw, ox)) : (w - iw) / 2;
+    oy = ih >= h ? Math.min(0, Math.max(h - ih, oy)) : (h - ih) / 2;
+    return {ox, oy, s};
+  };
+  const ptAt = (win, cam, ix, iy) => { const m = map(win[2], win[3], cam); return [win[0] + m.ox + ix * m.s, win[1] + m.oy + iy * m.s]; };
+
+  // destaque em coordenadas da tela [x, y, w, h]
+  const ringR = MV.track([[0, [268, 131, 295, 79]], [9.4, [268, 131, 295, 79]], [11.1, [802, 212, 120, 24]], [12.2, [806, 326, 168, 24]],
+    [22.6, [1312, 258, 92, 44]], [25.4, [546, 244, 712, 120]], [26.5, [1310, 428, 308, 170]], [28.1, [1310, 650, 308, 44]],
+    [31.0, [1128, 836, 98, 42]],
+    ...[0, 1, 2, 3, 4, 5].map(i => [34.7 + i * 0.45, [731, 423 + i * 62, 716, 60]])], FAST);
+  const ringA = MV.track([[0, 0], [9.55, 1], [13.2, 0], [25.6, 1], [30.2, 0], [32.0, 1], [33.3, 0],
+    [34.75, 1], [37.4, 0]], {damping: 30, stiffness: 420});
+
+  const win = $("#win"), line = $("#line"), ring = $("#ring"), pill = $("#pill"), p1 = $("#p1"), p2 = $("#p2");
+  const pillW = MV.track([[0, 0], [5.35, 150], [7.8, 0], [15.0, 150], [16.9, 0], [18.4, 150], [19.9, 0]], {damping: 26, stiffness: 380});
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  MV.onFrame(t => {
+    const [wx, wy, ww, wh, wr] = winT(t);
+    win.style.visibility = (ww > 2 && wh > 2) ? "visible" : "hidden";
+    win.style.left = wx + "px"; win.style.top = wy + "px"; win.style.width = Math.max(0, ww) + "px";
+    win.style.height = Math.max(0, wh) + "px"; win.style.borderRadius = Math.max(0, wr) + "px";
+    const [lx, ly, lw, lh] = lineT(t);
+    line.style.left = (lx - lw / 2) + "px"; line.style.top = (ly - lh / 2) + "px";
+    line.style.width = Math.max(0, lw) + "px"; line.style.height = Math.max(0, lh) + "px";
+    line.style.background = `rgb(${lineC(t).map(Math.round).join(",")})`;
+    line.style.opacity = clamp(lineA(t), 0, 1);
+    // camadas
+    let k = 0; TOP.forEach((Lr, i) => { if (t >= Lr.rev) k = i; });
+    const top = TOP[k];
+    Object.values(L).forEach(Lr => Lr.el.style.visibility = "hidden");
+    const show = (Lr, clip) => {
+      Lr.el.style.visibility = "visible"; Lr.el.style.clipPath = clip || "none";
+      const m = map(ww, wh, Lr.cam(t)); Lr.img.style.transform = `translate(${m.ox}px,${m.oy}px) scale(${m.s})`;
+    };
+    if (top.dir && t < top.clipEnd) {
+      let u = top.under[0][1]; top.under.forEach(([tu, id]) => { if (t >= tu) u = id; });
+      show(L[u]);
+      const cx = clamp(lx - wx, 0, ww), cy = clamp(ly - wy, 0, wh);
+      const clip = top.dir === "L" ? `inset(0 0 0 ${cx}px)` : top.dir === "R" ? `inset(0 ${ww - cx}px 0 0)` : `inset(0 0 ${wh - cy}px 0)`;
+      show(top, clip);
+    } else show(top);
+    // destaque
+    const m = map(ww, wh, top.cam(t)), [rx, ry, rw, rh] = ringR(t), pad = 7;
+    ring.style.left = (m.ox + rx * m.s - pad) + "px"; ring.style.top = (m.oy + ry * m.s - pad) + "px";
+    ring.style.width = (rw * m.s + 2 * pad) + "px"; ring.style.height = (rh * m.s + 2 * pad) + "px";
+    ring.style.opacity = clamp(ringA(t), 0, 1);
+    // alça antes|depois na base da linha
+    const pw = Math.max(0, pillW(t));
+    pill.style.visibility = pw > 8 ? "visible" : "hidden";
+    pill.style.width = pw + "px"; pill.style.left = (lx - pw / 2) + "px"; pill.style.top = (wy + wh - 27) + "px";
+    p1.style.right = (pw / 2 + 16) + "px"; p2.style.left = (pw / 2 + 14) + "px";
+  });
+
+  // Detector de IA: o cartão RESULTADO (recorte real do print) sai da tela, cresce e volta para o lugar
+  const liftHome = [210 + 1296 * 0.78125, 300 + 188 * 0.78125, 0.78125];
+  const liftT = MV.track([[0, liftHome], [23.45, [1052, 436, 2.15]], [24.45, liftHome]], {damping: 28, stiffness: 300});
+  const veilA = MV.track([[0, 0], [23.45, 0.16], [24.45, 0]], {damping: 30, stiffness: 300});
+  const lift = $("#lift"), veil = $("#veil");
+  MV.onFrame(t => {
+    lift.style.visibility = (t >= 23.4 && t < 24.95) ? "visible" : "hidden";
+    const [x, y, sc] = liftT(t); lift.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    veil.style.opacity = Math.max(0, veilA(t));
+  });
+  MV.in("#lring", 23.8, "fade", {dur: 0.2}); MV.out("#lring", 24.4, "fade", {dur: 0.15});
+
+  // o 1: haste = #line; bandeira e pé entram e depois recolhem para a haste
+  MV.in("#base", 0.12, [{transform: "scaleX(0)"}, {transform: "none"}], {damping: 24, stiffness: 320});
+  MV.in("#flag", 0.28, [{clipPath: "polygon(100% 2.7%,100% 52%,100% 52%,100% 2.7%)"}, {clipPath: "polygon(100% 2.7%,100% 52%,8% 100%,0% 82%)"}], {damping: 26, stiffness: 300});
+  MV.out("#flag", 2.42, [{transform: "scaleX(0)"}, {transform: "none"}], {dur: 0.18});
+  MV.out("#base", 2.42, [{transform: "scaleX(0)"}, {transform: "none"}], {dur: 0.18});
+
+  // textos
+  const ttl = (id, t0, t1, o = {}) => {
+    const e = $("#" + id);
+    MV.scene(e, t0, t1 + 0.3);
+    const tt = e.querySelector(".t"), beta = tt.querySelector(".beta");
+    if (beta) beta.remove();
+    MV.words(tt, t0, {stagger: o.stagger ?? 0.05, damping: 26, stiffness: 300});
+    if (beta) { tt.appendChild(beta); MV.in(beta, t0 + 0.28, "wipe", {damping: 30, stiffness: 300}); }
+    const s = e.querySelector(".s"); if (s) MV.in(s, t0 + (o.sub ?? 0.28), "up", {damping: 28, stiffness: 300});
+    MV.out(e, t1, "wipeUp", {dur: 0.2});
+  };
+  ttl("hook", 0.18, 2.3, {stagger: 0.07});
+  ttl("B2", 3.1, 4.75);
+  ttl("B3", 5.1, 7.75);
+  ttl("C4", 9.45, 10.75, {sub: 0.3});
+  ttl("C5", 11.05, 13.15, {sub: 0.4});
+  ttl("B6", 14.1, 16.75, {sub: 0.35});
+  ttl("B7", 17.5, 19.75, {sub: 0.35});
+  ttl("B9", 22.2, 24.75, {sub: 0.4});
+  ttl("C10", 25.4, 27.75, {sub: 1.1});
+  ttl("C11", 28.05, 30.15, {sub: 0.4});
+  ttl("D12", 31.1, 33.25, {sub: 0.35});
+  ttl("D13", 34.05, 37.3, {stagger: 0.06});
+  // cartões saem do filete (a linha) e voltam para ele
+  [["K1", 9.3, 13.25], ["K2", 25.3, 30.25]].forEach(([id, a, b]) => {
+    MV.scene("#" + id, a, b + 0.3);
+    MV.in("#" + id, a, "wipe", {damping: 30, stiffness: 320});
+    MV.out("#" + id, b, "wipe", {dur: 0.22});
+  });
+  // régua: o título sobe de trás da linha e desce de volta
+  MV.scene("#big", 20.4, 21.95);
+  MV.in("#bigT", 20.4, [{transform: "translateY(110%)"}, {transform: "none"}], {damping: 26, stiffness: 280});
+  MV.out("#bigT", 21.65, [{transform: "translateY(110%)"}, {transform: "none"}], {dur: 0.25});
+  // comandos das skills, um por meia batida, junto com o destaque na linha da tela
+  document.querySelectorAll("#D13 .cmd span").forEach((s, i) => MV.in(s, 34.7 + i * 0.45, "up", {damping: 26, stiffness: 320}));
+
+  // fecho: a linha vira o 2
+  const P = $("#twoP"), len = P.getTotalLength();
+  P.style.strokeDasharray = len; P.style.strokeDashoffset = len;
+  MV.at(P, 37.95, [{strokeDashoffset: len}, {strokeDashoffset: 0}], {dur: 0.9, ease: MV.ease.expo});
+  MV.scene("#endR", 38.35, 99);
+  MV.in("#emb", 38.35, [{transform: "translateY(40px)", opacity: 0}, {transform: "none", opacity: 1}], {damping: 26, stiffness: 260});
+  MV.words("#endT", 38.6, {stagger: 0.06, damping: 26, stiffness: 300});
+  MV.in("#endS", 39.3, "up", {damping: 28, stiffness: 300});
+  MV.stretch("#und", [[0, {x: 0, w: 0}], [40.0, {x: 0, w: 690}]]);
+  MV.pulse("#endR", 41.0, 43.0, 1.0, 0.012);
+
+  // cursor (pontos calculados na posição final da câmera)
+  const btn = ptAt(FULL, [1465, 672, 1.7], 1465, 672), cop = ptAt(LEFT, [1000, 650, 1.6], 1176, 857);
+  MV.cursor([[28.3, 1500, 1180], [29.2, btn[0] + 10, btn[1] + 6, {click: true}], [29.8, btn[0] + 10, btn[1] + 6], [30.4, 1400, 1180],
+             [31.6, 1000, 1180], [32.5, cop[0], cop[1] + 4, {click: true}], [33.0, cop[0], cop[1] + 4], [33.5, 900, 1180]], {parent: "#stage", size: 52});
+
+  MV.grain(0.05);
+  MV.sfx(2.5, "whoosh"); MV.sfx(2.95, "whoosh", {key: true}); MV.sfx(5.0, "whoosh");
+  MV.sfx(8.0, "whoosh"); MV.sfx(8.7, "whoosh"); MV.sfx(9.55, "pop");
+  MV.sfx(13.5, "whoosh"); MV.sfx(14.0, "whoosh"); MV.sfx(17.0, "whoosh"); MV.sfx(17.4, "whoosh");
+  MV.sfx(20.0, "whoosh"); MV.sfx(20.4, "impact", {key: true});
+  MV.sfx(22.0, "whoosh"); MV.sfx(22.6, "riser"); MV.sfx(23.5, "pop", {key: true}); MV.sfx(24.45, "whoosh");
+  MV.sfx(25.0, "whoosh"); MV.sfx(30.5, "whoosh"); MV.sfx(31.0, "whoosh"); MV.sfx(33.5, "whoosh"); MV.sfx(34.0, "whoosh");
+  [0, 1, 2, 3, 4, 5].forEach(i => MV.sfx(34.7 + i * 0.45, "tick"));
+  MV.sfx(37.5, "whoosh"); MV.sfx(37.95, "shine", {key: true});
+</script></body></html>

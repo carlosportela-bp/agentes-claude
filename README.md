@@ -1,29 +1,45 @@
 # Agentes de copy e motion
 
-Os dois agentes do produto: o de copywriting e o de motion design, mais as referências de estilo que o agente de
-motion usa como padrão. A cópia que o Claude usa de verdade fica em `C:\Users\user\.claude\`; este repositório guarda
-o histórico e permite levar os agentes para outro computador.
+Os dois agentes do produto (copywriting e motion design), as referências de estilo aprovadas e o motor que grava os
+vídeos. A cópia que o Claude usa de verdade fica na pasta `.claude` de quem instalou; este repositório guarda o
+histórico e leva tudo para outro computador.
 
 ## Agentes (`agents/`)
 
 | Agente | Para quê |
 |---|---|
-| `copywriter` | Copy de anúncio, roteiro de criativo, VSL, webinar, ganchos e texto na tela (modelo Haiku). |
-| `motion` | Criativos e VSL em vídeo (9:16 e 16:9): motion em PIL + ffmpeg, legenda palavra por palavra, voz, trilha e efeitos. Passa a copy pelo `copywriter` antes de animar. |
+| `copywriter` | Ganchos, roteiro de Reels e criativos, VSL, webinar e texto na tela, no tom da marca. |
+| `motion` | Vídeos de motion (9:16 e 16:9) com prints reais, legenda palavra por palavra, voz, trilha e efeitos. Passa a copy pelo `copywriter` antes de animar. |
+
+Na primeira conversa, o agente `motion` faz as perguntas da marca (nome, cores, logo, idioma, voz, rosto, energia,
+onde posta, chamada padrão, site) e salva em `.claude/marca/perfil.md`. Antes de cada vídeo ele faz um briefing curto
+e pede três OKs: roteiro, quadros de estilo e o vídeo assistido com som. As perguntas saíram das correções feitas em
+vídeos reais (Reel do Gregory, tutorial de instalação, Foca Educa, Athenas 1 → 2).
 
 ## Referências (`motion-referencias/`)
 
-O código dos dois vídeos aprovados que o agente `motion` usa como padrão de identidade e dinâmica
-(`gregory-reel` e `tutorial-instalacao`). Vai em `C:\Users\user\.claude\motion-referencias\`.
+Vídeos aprovados que o agente `motion` usa como padrão de identidade e dinâmica:
+`gregory-reel` e `tutorial-instalacao` (Python + PIL) e `athenas-1-para-2` (página HTML do Motion Studio, 16:9).
 
-## Scripts
+## Motor (`motor-motion-studio/`)
+
+O motor que grava a página HTML quadro a quadro (Motion Studio) e o modo rápido. Licenças das fontes, ícones e sons em
+`motor-motion-studio/licenses/` e `THIRD_PARTY_NOTICES.md`.
+
+Precisa, no computador:
+- Python 3.10 ou mais novo com `pillow`, `numpy`, `playwright`, `imageio-ffmpeg` e `faster-whisper`
+  (`kokoro-onnx` só para o narrador por IA);
+- Chrome ou Edge instalado (o Playwright usa o navegador do computador);
+- ffmpeg (vem com o `imageio-ffmpeg`).
+
+## Scripts (Windows)
 
 ```powershell
-.\sincronizar.ps1   # copia os dois agentes e as referências do seu .claude para cá (depois: git add, commit, push)
-.\instalar.ps1      # copia daqui para o .claude (computador novo ou depois de um git pull)
+.\sincronizar.ps1   # copia os agentes, as referências e o motor para cá (depois: git add, commit, push)
+.\instalar.ps1      # instala no .claude de quem roda (computador novo ou depois de um git pull)
 ```
 
-`instalar.ps1` salva o que já existia em `C:\Users\user\.claude\agents-backup\` antes de sobrescrever e para se o
-backup falhar.
+`instalar.ps1` salva o que já existia em `.claude\agents-backup\` antes de sobrescrever e para se o backup falhar.
+Mac: ainda falta o `instalar.sh` (próximo passo para a Isa).
 
 Não coloque aqui `.env`, chaves, tokens ou `settings.local.json`.
