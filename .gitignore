@@ -9,5 +9,5 @@ settings.local.json
 credentials*
 secrets*
 
-# prints de clientes nunca entram no repositório
+# prints de clientes nunca entram no repositorio
 motion-referencias/**/telas/
