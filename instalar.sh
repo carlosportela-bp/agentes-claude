@@ -27,6 +27,7 @@ echo "Agentes instalados. O que existia antes ficou em: $BACKUP"
 echo ""
 echo "== Conferindo o que o motor de video precisa =="
 PY=""
+PIP_FALHOU=0
 for c in python3.13 python3.12 python3.11 python3.10 python3; do
   if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
     PY="$(command -v "$c")"; break
@@ -53,12 +54,14 @@ if [ -n "$FALTA" ]; then
   read -r -p "Posso instalar agora? (s/n) " R || R="n"
   if [ "$R" = "s" ] || [ "$R" = "S" ]; then
     if ! "$PY" -m pip install --user $FALTA; then
+      PIP_FALHOU=1
       echo ""
-      echo "O pip nao conseguiu instalar. Isso acontece com o Python do Homebrew (erro \"externally-managed-environment\")."
-      echo "Solucao mais simples: instale o Python oficial em https://www.python.org/downloads/macos/ e rode este arquivo de novo."
-      if command -v open >/dev/null 2>&1; then open "https://www.python.org/downloads/macos/"; fi
+      echo "O pip nao conseguiu instalar (o motivo esta na mensagem acima)."
+      echo "Se aparecer \"externally-managed-environment\", o Python e o do Homebrew: instale o Python oficial em"
+      echo "https://www.python.org/downloads/macos/ e rode este arquivo de novo. Se for falta de internet, so rode de novo."
     fi
   else
+    PIP_FALHOU=1
     echo "Tudo bem. Para instalar depois: $PY -m pip install --user $FALTA"
   fi
 else
@@ -72,4 +75,9 @@ else
 fi
 
 echo ""
+if [ "$PIP_FALHOU" = "1" ]; then
+  echo "Os agentes foram instalados, mas ainda faltam pacotes do Python ($FALTA). Sem eles o motor nao grava video."
+  echo "Resolva o aviso acima e rode este arquivo de novo."
+  exit 0
+fi
 echo "Pronto. Abra o Claude Code e peca: \"Faz um video de motion sobre ...\". Na primeira vez o agente faz algumas perguntas sobre a sua marca."
