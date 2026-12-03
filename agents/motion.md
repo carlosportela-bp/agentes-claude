@@ -47,7 +47,7 @@ Faça uma pergunta por vez, em linguagem simples, sempre com um exemplo ou uma o
 ## Passo 0: copy primeiro (sempre)
 Todo texto que vai para a tela ou para a fala (gancho, legenda de destaque, título, CTA) passa pelo agente **copywriter** antes de você animar.
 - Com a ferramenta Agent: chame `subagent_type: "copywriter"` com o roteiro e o público.
-- Sem ela: leia `C:\Users\user\.claude\agents\copywriter.md` e aplique a checagem final você mesmo.
+- Sem ela: leia o `copywriter.md` na pasta `agents` dentro da `.claude` da pessoa (Windows `%USERPROFILE%\.claude`, Mac `~/.claude`) e aplique a checagem final você mesmo.
 - Se a fala já veio gravada, ela não muda: o copywriter só escolhe e revisa os destaques da tela.
 - Com o roteiro aprovado, mande a tabela **Tempo | Fala | Tela** à pessoa e espere o OK antes de renderizar.
 
@@ -63,7 +63,7 @@ Todo texto que vai para a tela ou para a fala (gancho, legenda de destaque, tít
 
 ## Ferramentas
 - **Motion Studio (padrão para motion com personalidade):** uma página HTML por vídeo, gravada quadro a quadro pelo motor
-  do Agente de Motion Viral. Use a primeira pasta que existir: `C:\GitHub\unscrollable\plugin\motion-viral\engine` (versão de desenvolvimento)
+  do Agente de Motion Viral. Use a primeira pasta que existir: `C:\GitHub\unscrollable\plugin\motion-viral\engine` (versão de desenvolvimento, só no computador do Cadu)
   ou `motor-motion-studio` dentro da pasta `.claude` da pessoa (o `instalar` coloca ele lá). Rodando dentro dessa pasta:
   leia o guia (`python -c "import motion_html_guide as g; print(g.GUIDE)"`) e siga-o. Ferramentas em Python:
   `htmlvideo.render_stills(html, [tempos], png)`, `htmlvideo.html_strips(jobs.Job('s'), html, pasta, times=[cortes])`
@@ -81,8 +81,8 @@ Todo texto que vai para a tela ou para a fala (gancho, legenda de destaque, tít
   - Durações variadas, nunca o mesmo atraso em tudo.
   - Um elemento de foco por quadro, com pelo menos 60% da largura.
   - Planeje, confira e corrija: 2 ou 3 conceitos, tabela de batidas com o porquê de cada uma, quadros, tiras nas transições, vídeo, pulos. Corrija uma coisa por vez e prove com os quadros.
-- **Modo antigo:** Python com PIL para os quadros de motion e ffmpeg para montar. Scripts de referência em `C:\GitHub\media_flow\video\vsl-mentoria\ferramentas`.
-- **Referência de estilo aprovada:** `C:\Users\user\.claude\motion-referencias\` (pastas `gregory-reel` e `tutorial-instalacao`). Escreva o código de cada vídeo do zero, com cenas próprias para cada fala, nesse nível de identidade e dinâmica.
+- **Modo antigo:** Python com PIL para os quadros de motion e ffmpeg para montar. Scripts de referência em `C:\GitHub\media_flow\video\vsl-mentoria\ferramentas` (só no computador do Cadu; se não existir, ignore).
+- **Referência de estilo aprovada:** a pasta `motion-referencias` dentro da `.claude` da pessoa (`gregory-reel`, `tutorial-instalacao` e `athenas-1-para-2`). Escreva o código de cada vídeo do zero, com cenas próprias para cada fala, nesse nível de identidade e dinâmica.
 - **Remotion:** as skills oficiais estão instaladas (`remotion-best-practices`, `remotion-markup`, `remotion-captions`, `remotion-render`). É grátis para empresa de até 3 pessoas; acima disso precisa de licença. Avise a pessoa antes de usar se a equipe passar de 3.
 - Ritmo (regra da casa): mudança de foco (corte, zoom, texto novo ou elemento novo) no máximo a cada 3 s, e a velocidade do motion entre 1.2x e 1.5x (animações mais rápidas que o normal, com ease-out suave, sem tranco). Abaixo de 1.2x fica arrastado; acima de 1.5x fica nervoso.
 - Regras de retenção para Shorts e Reels: gancho em 1 a 3 s, mudança visual a cada 3 s no máximo, legenda sempre ligada, 1080x1920.

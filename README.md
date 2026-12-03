@@ -40,6 +40,10 @@ Precisa, no computador:
 ```
 
 `instalar.ps1` salva o que já existia em `.claude\agents-backup\` antes de sobrescrever e para se o backup falhar.
-Mac: ainda falta o `instalar.sh` (próximo passo para a Isa).
+## Mac
+
+Duplo clique em **Instalar no Mac.command** (na primeira vez: botão direito > Abrir > Abrir). Ele instala os agentes, as
+referências e o motor no `~/.claude`, confere o Python 3.10+, os pacotes e o Chrome, e pergunta antes de instalar
+qualquer pacote. No terminal, o mesmo: `bash instalar.sh`.
 
 Não coloque aqui `.env`, chaves, tokens ou `settings.local.json`.
