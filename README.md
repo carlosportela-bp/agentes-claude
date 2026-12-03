@@ -40,10 +40,19 @@ Precisa, no computador:
 ```
 
 `instalar.ps1` salva o que já existia em `.claude\agents-backup\` antes de sobrescrever e para se o backup falhar.
+
 ## Mac
 
-Duplo clique em **Instalar no Mac.command** (na primeira vez: botão direito > Abrir > Abrir). Ele instala os agentes, as
-referências e o motor no `~/.claude`, confere o Python 3.10+, os pacotes e o Chrome, e pergunta antes de instalar
-qualquer pacote. No terminal, o mesmo: `bash instalar.sh`.
+Duplo clique em **Instalar no Mac.command**. Ele instala os agentes, as referências e o motor no `~/.claude`, confere o
+Python 3.10+, os pacotes e o Chrome, e pergunta antes de instalar qualquer pacote. No terminal, o mesmo: `bash instalar.sh`.
+
+Na primeira vez o Mac pode bloquear o arquivo porque ele veio da internet (acontece sempre que o repositório é baixado
+como ZIP):
+- botão direito no arquivo > **Abrir** > **Abrir**;
+- se não aparecer "Abrir" (macOS 15 Sequoia ou mais novo): **Ajustes do Sistema > Privacidade e Segurança**, role até o
+  aviso do arquivo e clique em **Abrir Mesmo Assim**.
+
+Use o Python oficial do python.org. O Python do Homebrew recusa `pip install --user` ("externally-managed-environment");
+o instalador avisa e abre o site se isso acontecer.
 
 Não coloque aqui `.env`, chaves, tokens ou `settings.local.json`.

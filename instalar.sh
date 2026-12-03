@@ -49,9 +49,15 @@ EOF
 )"
 if [ -n "$FALTA" ]; then
   echo "Faltam estes pacotes do Python: $FALTA"
-  read -r -p "Posso instalar agora? (s/n) " R
+  R="n"
+  read -r -p "Posso instalar agora? (s/n) " R || R="n"
   if [ "$R" = "s" ] || [ "$R" = "S" ]; then
-    "$PY" -m pip install --user $FALTA
+    if ! "$PY" -m pip install --user $FALTA; then
+      echo ""
+      echo "O pip nao conseguiu instalar. Isso acontece com o Python do Homebrew (erro \"externally-managed-environment\")."
+      echo "Solucao mais simples: instale o Python oficial em https://www.python.org/downloads/macos/ e rode este arquivo de novo."
+      if command -v open >/dev/null 2>&1; then open "https://www.python.org/downloads/macos/"; fi
+    fi
   else
     echo "Tudo bem. Para instalar depois: $PY -m pip install --user $FALTA"
   fi
@@ -59,7 +65,7 @@ else
   echo "Pacotes do Python ok."
 fi
 
-if [ -d "/Applications/Google Chrome.app" ] || [ -d "/Applications/Microsoft Edge.app" ]; then
+if [ -d "/Applications/Google Chrome.app" ] || [ -d "/Applications/Microsoft Edge.app" ]    || [ -d "$HOME/Applications/Google Chrome.app" ] || [ -d "$HOME/Applications/Microsoft Edge.app" ]; then
   echo "Navegador ok (Chrome ou Edge)."
 else
   echo "Instale o Google Chrome (https://www.google.com/chrome/): o motor grava os videos com ele."
