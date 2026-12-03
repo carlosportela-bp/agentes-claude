@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .env*
 settings.local.json
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
