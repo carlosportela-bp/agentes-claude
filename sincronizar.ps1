@@ -1,10 +1,10 @@
-# Copia os agentes, as regras globais e as referências de motion do .claude para este repositório.
+# Copia os dois agentes do produto (copywriter e motion) e as referências de motion do .claude para este repositório.
 $ErrorActionPreference = "Stop"
 $repo = $PSScriptRoot
 $claude = Join-Path $env:USERPROFILE ".claude"
+$agentes = @("copywriter.md", "motion.md")
 
-Copy-Item (Join-Path $claude "agents\*.md") (Join-Path $repo "agents") -Force
-Copy-Item (Join-Path $claude "CLAUDE.md") (Join-Path $repo "claude-global\CLAUDE.md") -Force
+foreach ($a in $agentes) { Copy-Item (Join-Path $claude "agents\$a") (Join-Path $repo "agents\$a") -Force }
 $ref = Join-Path $claude "motion-referencias"
 if (Test-Path $ref) {
     Copy-Item (Join-Path $ref "*") (Join-Path $repo "motion-referencias") -Recurse -Force
