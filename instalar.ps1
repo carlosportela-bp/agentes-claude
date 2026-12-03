@@ -16,6 +16,7 @@ foreach ($a in $agentes) {
     if (Test-Path (Join-Path $dest $a)) { Copy-Item (Join-Path $dest $a) $backup }
 }
 if (Test-Path $ref) { Copy-Item $ref (Join-Path $backup "motion-referencias") -Recurse }
+if (Test-Path $motor) { Copy-Item $motor (Join-Path $backup "motor-motion-studio") -Recurse }
 
 New-Item -ItemType Directory -Force $dest, $ref, $motor | Out-Null
 foreach ($a in $agentes) { Copy-Item (Join-Path $repo "agents\$a") (Join-Path $dest $a) -Force }
