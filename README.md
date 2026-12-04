@@ -21,9 +21,6 @@ vídeos reais (Reel do Gregory, tutorial de instalação, Foca Educa, Athenas 1 
 Vídeos aprovados que o agente `motion` usa como padrão de identidade e dinâmica:
 `gregory-reel` e `tutorial-instalacao` (Python + PIL) e `athenas-1-para-2` (página HTML do Motion Studio, 16:9).
 
-`receitas/`: pedidos curtos que viram um plano completo (showreel de marca de 15 ou 40 s, explicador de produto de
-30 s). O agente lê `receitas/LEIA-PRIMEIRO.md` quando o pedido vem em uma frase.
-
 ## Motor (`motor-motion-studio/`)
 
 O motor que grava a página HTML quadro a quadro (Motion Studio) e o modo rápido. Licenças das fontes, ícones e sons em
