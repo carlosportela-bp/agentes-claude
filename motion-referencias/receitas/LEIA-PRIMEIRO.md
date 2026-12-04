@@ -14,9 +14,10 @@ Como usar:
 5. Regras comuns a todas as receitas:
    - A tabela de estrutura da receita (Tempo | Função | Tela) é só o esqueleto. O que vai para o 1º OK é a tabela
      **Tempo | Fala | Tela** do `motion.md`, com a copy já revisada pelo copywriter. Nada é renderizado antes dos OKs.
-   - Rosto: o `motion.md` pede rosto no gancho. Se a pessoa tiver vídeo de rosto (dela ou da pessoa do vídeo), ele abre
-     o vídeo ou entra em até 3 s. Se não tiver, o gancho da receita (forma do logo, tipografia) vale sozinho.
-   - A chamada final vem do site ou do perfil da marca e passa pelo copywriter. Nunca invente uma.
+   - Rosto: se houver vídeo de rosto (da pessoa ou da pessoa do vídeo), ele abre o vídeo no primeiro segundo e o gancho
+     da receita entra logo depois. Sem vídeo de rosto, o gancho da receita (forma do logo, tipografia) abre sozinho.
+   - Chamada final, nesta ordem: a que a pessoa pediu para este vídeo; senão a chamada padrão do perfil da marca;
+     senão o botão principal do site. Sempre passa pelo copywriter. Nunca invente uma.
    - Pesquisa no site: só páginas públicas. Não entre em área logada e esconda dado pessoal que aparecer nos prints
      (nome, e-mail, telefone, cliente).
 

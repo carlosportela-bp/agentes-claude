@@ -5,19 +5,19 @@ A pessoa quer um vídeo curto que impressione pelo próprio motion: "como um sho
 "vá com tudo". O objetivo é a marca parecer cara e moderna em poucos segundos, não explicar cada função.
 
 ## Pesquisa (antes de qualquer cena)
-1. Abra o site que a pessoa indicar (ou o perfil salvo) com o Playwright do motor. Leia o texto da primeira dobra, os
+1. Abra o site que a pessoa indicar (ou o site anotado no perfil da marca) com o Playwright do motor, só páginas públicas, sem login. Leia o texto da primeira dobra, os
    títulos e o rodapé; capture a primeira dobra e 3 a 5 seções em 1080 de largura, sem barra do navegador.
 2. Tire 3 verdades do material, uma linha cada: o que o produto faz, para quem, e qual é a imagem que só ele tem
    (a tela principal, um gesto, um número, uma forma do logo).
 3. Tire as cores, a fonte do título e a forma mais marcante do logo. Isso vira o conceito.
-4. Anote a chamada principal do site (o botão ou a frase final). Ela vira o fim do vídeo, depois de passar pelo copywriter.
+4. Anote o botão principal do site. Ele só vira a chamada final se a pessoa não pediu outra e o perfil não tiver chamada padrão (ordem no `LEIA-PRIMEIRO.md`).
 5. Nada que não esteja no material entra na tela (nenhum número inventado, nenhum cliente inventado).
 
 ## Estrutura
 **15 s (30 batidas de 0,5 s, 6 a 8 cenas):**
 | Tempo | Função |
 |---|---|
-| 0–1,5 s | Gancho visual: a forma do logo nasce e já se transforma em outra coisa |
+| 0–1,5 s | Gancho visual: a forma do logo nasce e já se transforma em outra coisa (com vídeo de rosto, ele abre e a forma nasce dele) |
 | 1,5–5 s | A frase principal da marca em tipografia cinética, palavra por palavra na batida |
 | 5–10 s | 2 ou 3 telas reais do produto passando dentro da mesma forma (morph de uma tela para a outra) |
 | 10–13 s | O momento "uau": a técnica mais forte do vídeo, num único elemento grande |

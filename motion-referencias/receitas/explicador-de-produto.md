@@ -5,7 +5,7 @@ A pessoa quer que quem assiste entenda o que o produto faz e queira testar: "um 
 explicador", geralmente com o endereço do site junto.
 
 ## Pesquisa (antes de qualquer cena)
-1. Abra o site indicado com o Playwright do motor. Leia a primeira dobra, a seção "como funciona" (ou parecida), os
+1. Abra o site indicado com o Playwright do motor, só páginas públicas, sem login. Leia a primeira dobra, a seção "como funciona" (ou parecida), os
    preços só para entender o plano (não ponha preço na tela sem a pessoa pedir) e a chamada principal do site.
 2. Escreva em uma linha cada:
    - a dor que o produto resolve, com as palavras do próprio site;
@@ -40,4 +40,4 @@ Com voz, a duração de cada bloco vem do áudio real, não da tabela acima.
 ## Conferência
 - Quem nunca viu o produto entende o que ele faz assistindo sem som? Se não, simplifique o texto da tela.
 - Cada função mostra a tela de verdade fazendo a ação, não só um título.
-- A chamada é exatamente a do site (ou a que a pessoa mandou).
+- A chamada segue a ordem do `LEIA-PRIMEIRO.md`: a que a pessoa pediu, a do perfil, ou o botão do site.

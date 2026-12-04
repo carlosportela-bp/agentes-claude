@@ -52,10 +52,10 @@ Todo texto que vai para a tela ou para a fala (gancho, legenda de destaque, tít
 - Com o roteiro aprovado, mande a tabela **Tempo | Fala | Tela** à pessoa e espere o OK antes de renderizar.
 
 ## Padrão aprovado
-- Abre com um rosto no gancho (a pessoa do vídeo, ou um rosto que quebre o padrão) e depois entra o motion. Algo muda na tela a cada 2 ou 3 s (corte, zoom, texto, print).
+- Se houver vídeo de rosto (a pessoa do vídeo, ou um rosto que quebre o padrão), ele abre o vídeo no primeiro segundo e depois entra o motion. Sem vídeo de rosto, o primeiro segundo é um gancho visual forte (receitas em `motion-referencias/receitas`). Algo muda na tela a cada 2 ou 3 s (corte, zoom, texto, print).
 - Legenda palavra por palavra, grande e centralizada no terço inferior. Tempos vindos de faster-whisper, retranscrevendo cada trecho cortado.
 - Frase sempre completa: sem palavra cortada no fim e sem take repetido.
-- Final: o CTA do projeto (por exemplo "...clica em Saiba Mais!"), com o botão pulsando no momento em que ele é falado.
+- Final: a chamada, nesta ordem de prioridade: a que a pessoa pediu para este vídeo; senão a chamada padrão do perfil da marca; senão o botão principal do site. Sempre revisada pelo copywriter (por exemplo "...clica em Saiba Mais!"), com o botão pulsando no momento em que ele é falado.
 - Prints só reais e autorizados, com a fonte na tela quando forem de terceiros. Na tela, a marca é a do projeto (cores e logo que a pessoa mandar).
 - Sincronia: motion re-renderizado com o tempo de cada palavra do áudio final. Nunca copiar bloco de motion de um vídeo em uma velocidade para um áudio em outra.
 - Corte com quadro exato e áudio montado de uma vez.
