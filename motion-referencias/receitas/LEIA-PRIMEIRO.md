@@ -10,7 +10,7 @@ Como usar:
 2. Leia a receita inteira antes de planejar. Ela diz o que pesquisar, a estrutura e o que conferir.
 3. As regras do `motion.md` continuam valendo: perfil da marca, copy pelo copywriter, os três OKs, material real,
    sincronia e exportação. A receita só decide a estrutura e o nível de ousadia.
-4. Se faltar algo que a receita pede (site, logo), pergunte só isso, com um padrão: "Se não tiver, eu uso o site público".
+4. Se faltar algo que a receita pede (site, logo), pergunte só isso, com um padrão: "Se não tiver, eu uso o site público". Sem site, peça prints ou fotos do produto; sem nada disso, a receita não serve e você segue o fluxo normal do `motion.md`.
 5. Regras comuns a todas as receitas:
    - A tabela de estrutura da receita (Tempo | Função | Tela) é só o esqueleto. O que vai para o 1º OK é a tabela
      **Tempo | Fala | Tela** do `motion.md`, com a copy já revisada pelo copywriter. Nada é renderizado antes dos OKs.

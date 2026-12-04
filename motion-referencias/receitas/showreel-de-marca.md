@@ -17,7 +17,7 @@ A pessoa quer um vídeo curto que impressione pelo próprio motion: "como um sho
 **15 s (30 batidas de 0,5 s, 6 a 8 cenas):**
 | Tempo | Função |
 |---|---|
-| 0–1,5 s | Gancho visual: a forma do logo nasce e já se transforma em outra coisa (com vídeo de rosto, ele abre e a forma nasce dele) |
+| 0–1,5 s | Gancho visual: a forma do logo nasce e já se transforma em outra coisa (com vídeo de rosto, ele abre o vídeo e a forma do logo entra logo depois) |
 | 1,5–5 s | A frase principal da marca em tipografia cinética, palavra por palavra na batida |
 | 5–10 s | 2 ou 3 telas reais do produto passando dentro da mesma forma (morph de uma tela para a outra) |
 | 10–13 s | O momento "uau": a técnica mais forte do vídeo, num único elemento grande |

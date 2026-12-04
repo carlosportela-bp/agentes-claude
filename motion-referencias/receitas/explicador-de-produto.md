@@ -23,7 +23,7 @@ explicador", geralmente com o endereço do site junto.
 | 3–6 s | A virada: "Com o [produto]..." e o que ele faz | o logo nasce da forma do gancho e vira a primeira tela |
 | 6–21 s | As 3 funções, 5 s cada: o nome da função em 2 a 4 palavras e a tela real com o cursor fazendo a ação | a mesma moldura atravessa as 3 telas; zoom no detalhe que prova a função |
 | 21–26 s | O resultado, com as palavras do site | um número ou uma tela final, só se estiver no material |
-| 26–30 s | A chamada do site e o logo | botão pulsando no tempo da batida |
+| 26–30 s | A chamada (ordem do `LEIA-PRIMEIRO.md`) e o logo | botão pulsando no tempo da batida |
 
 ## Técnicas
 - Um conceito só: a moldura do produto (celular, janela ou cartão) nunca sai da tela; ela muda de tamanho e de
