@@ -10,7 +10,8 @@ A pessoa quer um vídeo curto que impressione pelo próprio motion: "como um sho
 2. Tire 3 verdades do material, uma linha cada: o que o produto faz, para quem, e qual é a imagem que só ele tem
    (a tela principal, um gesto, um número, uma forma do logo).
 3. Tire as cores, a fonte do título e a forma mais marcante do logo. Isso vira o conceito.
-4. Nada que não esteja no material entra na tela (nenhum número inventado, nenhum cliente inventado).
+4. Anote a chamada principal do site (o botão ou a frase final). Ela vira o fim do vídeo, depois de passar pelo copywriter.
+5. Nada que não esteja no material entra na tela (nenhum número inventado, nenhum cliente inventado).
 
 ## Estrutura
 **15 s (30 batidas de 0,5 s, 6 a 8 cenas):**

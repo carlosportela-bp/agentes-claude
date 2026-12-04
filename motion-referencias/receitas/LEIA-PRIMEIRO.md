@@ -11,6 +11,14 @@ Como usar:
 3. As regras do `motion.md` continuam valendo: perfil da marca, copy pelo copywriter, os três OKs, material real,
    sincronia e exportação. A receita só decide a estrutura e o nível de ousadia.
 4. Se faltar algo que a receita pede (site, logo), pergunte só isso, com um padrão: "Se não tiver, eu uso o site público".
+5. Regras comuns a todas as receitas:
+   - A tabela de estrutura da receita (Tempo | Função | Tela) é só o esqueleto. O que vai para o 1º OK é a tabela
+     **Tempo | Fala | Tela** do `motion.md`, com a copy já revisada pelo copywriter. Nada é renderizado antes dos OKs.
+   - Rosto: o `motion.md` pede rosto no gancho. Se a pessoa tiver vídeo de rosto (dela ou da pessoa do vídeo), ele abre
+     o vídeo ou entra em até 3 s. Se não tiver, o gancho da receita (forma do logo, tipografia) vale sozinho.
+   - A chamada final vem do site ou do perfil da marca e passa pelo copywriter. Nunca invente uma.
+   - Pesquisa no site: só páginas públicas. Não entre em área logada e esconda dado pessoal que aparecer nos prints
+     (nome, e-mail, telefone, cliente).
 
 | Receita | Pedido típico | Duração |
 |---|---|---|
