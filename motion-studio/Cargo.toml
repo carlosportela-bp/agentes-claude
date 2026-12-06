@@ -1,0 +1,28 @@
+[package]
+name = "motion-studio"
+version = "0.3.0"
+edition = "2021"
+description = "Motor do Motion Studio: grava uma página HTML quadro a quadro (Chrome headless, relógio virtual) em vídeo, com render paralelo por fatias, trilhas procedurais e mix -16 LUFS."
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "motion-studio"
+path = "src/main.rs"
+
+[dependencies]
+tungstenite = { version = "0.24", default-features = false, features = ["handshake"] }
+serde_json = "1"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+ab_glyph = "0.2"
+realfft = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev]
+opt-level = 2

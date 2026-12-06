@@ -12,16 +12,31 @@ echo ""
 echo "== Instalando os agentes de copy e motion =="
 mkdir -p "$BACKUP" "$CLAUDE/agents" "$CLAUDE/motion-referencias" "$CLAUDE/motor-motion-studio"
 
-for a in copywriter.md motion.md; do
+for a in copywriter.md motion.md motion-worker.md; do
   if [ -f "$CLAUDE/agents/$a" ]; then cp "$CLAUDE/agents/$a" "$BACKUP/"; fi
 done
 if [ -d "$CLAUDE/motion-referencias" ]; then cp -R "$CLAUDE/motion-referencias" "$BACKUP/"; fi
 if [ -d "$CLAUDE/motor-motion-studio" ]; then cp -R "$CLAUDE/motor-motion-studio" "$BACKUP/"; fi
 
-cp "$REPO/agents/copywriter.md" "$REPO/agents/motion.md" "$CLAUDE/agents/"
+cp "$REPO/agents/copywriter.md" "$REPO/agents/motion.md" "$REPO/agents/motion-worker.md" "$CLAUDE/agents/"
 cp -R "$REPO/motion-referencias/." "$CLAUDE/motion-referencias/"
 cp -R "$REPO/motor-motion-studio/." "$CLAUDE/motor-motion-studio/"
 echo "Agentes instalados. O que existia antes ficou em: $BACKUP"
+
+# ---- motor em Rust (motion-studio): compila se o Rust estiver instalado ----
+CARGO="$(command -v cargo || true)"
+if [ -z "$CARGO" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then CARGO="$HOME/.cargo/bin/cargo"; fi
+if [ -n "$CARGO" ]; then
+  echo "Compilando o motor rapido (motion-studio), leva alguns minutos na primeira vez..."
+  "$CARGO" build --release --manifest-path "$REPO/motion-studio/Cargo.toml"
+  mkdir -p "$CLAUDE/motor-motion-studio/bin"
+  cp "$REPO/motion-studio/target/release/motion-studio" "$CLAUDE/motor-motion-studio/bin/motion-studio"
+  echo "Motor rapido instalado em $CLAUDE/motor-motion-studio/bin/motion-studio"
+else
+  echo "Rust nao encontrado: o motor rapido (motion-studio) nao foi compilado; o motor Python continua funcionando."
+  echo "Para ter o motor rapido: instale o Rust em https://rustup.rs (e o Xcode Command Line Tools: xcode-select --install) e rode de novo."
+fi
+if ! command -v ffmpeg >/dev/null 2>&1; then echo "O motor rapido precisa do ffmpeg no PATH: brew install ffmpeg"; fi
 
 # ---- o que o motor precisa no computador ----
 echo ""

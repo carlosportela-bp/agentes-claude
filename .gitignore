@@ -11,3 +11,7 @@ secrets*
 
 # prints de clientes nunca entram no repositorio
 motion-referencias/**/telas/
+
+# motor em Rust: build e binario compilado
+motion-studio/target/
+motor-motion-studio/bin/

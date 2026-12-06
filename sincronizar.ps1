@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 $repo = $PSScriptRoot
 $claude = Join-Path $env:USERPROFILE ".claude"
-$agentes = @("copywriter.md", "motion.md")
+$agentes = @("copywriter.md", "motion.md", "motion-worker.md")
 
 foreach ($a in $agentes) { Copy-Item (Join-Path $claude "agents\$a") (Join-Path $repo "agents\$a") -Force }
 $ref = Join-Path $claude "motion-referencias"
