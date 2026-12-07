@@ -49,7 +49,7 @@ de vídeo); a rodada A foi a menos carregada, a B mais (até 44% de CPU antes de
 | Rust, 8 workers | 117 s | 145 s | 49,8 dB / 0,9960 |
 
 \* na rodada B o navegador de um worker caiu no fim (máquina sobrecarregada); desde então o motor abre outro navegador
-e refaz só aquela fatia (testado derrubando um navegador de propósito: vídeo completo, mesma qualidade).
+e refaz só aquela fatia, também se ele travar (testado derrubando um navegador de propósito: vídeo completo, mesma qualidade).
 
 Qualidade: fora o quadro 0 (o Python escurece o primeiro quadro no desfoque; o Rust não), nenhum quadro fica abaixo de
 40 dB contra o Python. Nas emendas entre fatias nenhum quadro pula ou repete, o áudio tem 0 ms de atraso, os 525 quadros

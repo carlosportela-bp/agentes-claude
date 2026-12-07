@@ -105,3 +105,12 @@ fn musica_de_terceiro_so_com_registro() {
     assert!(!crate::audio::mix::licensed(&d.join("pirata.mp3")));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn refaz_fatia_quando_navegador_cai_ou_trava() {
+    use crate::render::browser_lost;
+    assert!(browser_lost("navegador caiu: IO error"));
+    assert!(browser_lost("o navegador não respondeu a Page.captureScreenshot em 120 s"));
+    assert!(browser_lost("enviar ao navegador: broken pipe"));
+    assert!(!browser_lost("ffmpeg (fatia 3) falhou: sem espaço"));
+}

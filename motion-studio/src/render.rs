@@ -273,7 +273,7 @@ pub fn render_video(job: &VideoJob) -> R<VideoOut> {
                     }
                     match res {
                         Ok(()) => break,
-                        Err(err) if tries < 2 && err.contains("navegador caiu") && failed.lock().unwrap().is_none() => {
+                        Err(err) if tries < 2 && browser_lost(&err) && failed.lock().unwrap().is_none() => {
                             tries += 1;
                             log(&format!("{err}; abrindo outro navegador e refazendo a fatia {ci} (tentativa {})", tries + 1));
                             done.fetch_sub(counted.get(), Ordering::Relaxed);
@@ -399,4 +399,9 @@ pub fn compare(a: &Path, b: &Path) -> R<Value> {
         idx.into_iter().take(5).collect()
     };
     Ok(json!({"frames": vals.len(), "psnr_min_db": if vals.is_empty() { 0.0 } else { min }, "worst_frames": worst, "summary": avg_line.trim()}))
+}
+
+/// Erro que justifica abrir outro navegador e refazer a fatia: caiu, travou (não respondeu) ou não aceita mais comandos.
+pub(crate) fn browser_lost(err: &str) -> bool {
+    err.contains("navegador caiu") || err.contains("o navegador não respondeu") || err.contains("enviar ao navegador")
 }
