@@ -405,7 +405,7 @@ pub fn compare(a: &Path, b: &Path) -> R<Value> {
 /// subiu a tempo, ou a aba morreu. Não vale para navegador ausente/que nem executa (repetir não ajuda) nem para ffmpeg.
 pub(crate) fn browser_lost(err: &str) -> bool {
     // erro do JS da página ou do ffmpeg pode citar "navegador" (texto da página, caminho de pasta): não é queda
-    if err.starts_with("JS:") || err.contains("ffmpeg") || err.contains("Nenhum navegador encontrado") || err.contains("não abri o navegador") {
+    if err.starts_with("JS:") || err.starts_with("ffmpeg") || err.starts_with("o ffmpeg") || err.contains("Nenhum navegador encontrado") || err.contains("não abri o navegador") {
         return false;
     }
     err.contains("navegador")

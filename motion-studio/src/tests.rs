@@ -118,6 +118,7 @@ fn refaz_fatia_quando_navegador_cai_ou_trava() {
     assert!(!browser_lost("ffmpeg (fatia 3) falhou: sem espaço"));
     assert!(!browser_lost("o ffmpeg fechou a entrada"));
     assert!(!browser_lost("JS: seu navegador não suporta isso"));
+    assert!(browser_lost("o navegador C:/ffmpeg/chrome.exe não respondeu em 30 s"));
     assert!(!browser_lost("ffmpeg (fatia 2) falhou: C:/navegador/saida.mp4: sem espaço"));
     assert!(!browser_lost("não abri o navegador C:/x/chrome.exe: arquivo não encontrado"));
 }
