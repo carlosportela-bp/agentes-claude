@@ -191,6 +191,12 @@ pub fn render_video(job: &VideoJob) -> R<VideoOut> {
                         break;
                     }
                     let (k0, k1) = chunks[ci];
+                    // se o navegador cair no meio da fatia, abre outro e refaz só esta fatia (até 2 vezes)
+                    let mut tries = 0;
+                    loop {
+                    let counted = std::cell::Cell::new(0usize);
+                    let mut ff_child: Option<std::process::Child> = None;
+                    let mut attempt = || -> R<()> {
                     if page.is_none() {
                         page = Some(Page::open(&html, words.as_deref())?);
                     }
@@ -208,13 +214,15 @@ pub fn render_video(job: &VideoJob) -> R<VideoOut> {
                     a.extend(s(&["-vf", &format!("{vf_pre}{COLOR_VF}")]));
                     a.extend(vargs.clone());
                     a.extend(s(&["-r", &fps.to_string(), "-an", "-f", "mp4", &seg.to_string_lossy()]));
-                    let mut ff = util::cmd(ffmpeg()?)
-                        .args(&a)
-                        .stdin(Stdio::piped())
-                        .stdout(Stdio::null())
-                        .stderr(Stdio::piped())
-                        .spawn()
-                        .map_err(e("ffmpeg"))?;
+                    let ff = ff_child.insert(
+                        util::cmd(ffmpeg()?)
+                            .args(&a)
+                            .stdin(Stdio::piped())
+                            .stdout(Stdio::null())
+                            .stderr(Stdio::piped())
+                            .spawn()
+                            .map_err(e("ffmpeg"))?,
+                    );
                     let mut stdin = ff.stdin.take().unwrap();
                     let mut stderr = ff.stderr.take().unwrap();
                     let err_reader = std::thread::spawn(move || {
@@ -247,12 +255,33 @@ pub fn render_video(job: &VideoJob) -> R<VideoOut> {
                             hashes.lock().unwrap()[k] = h;
                         }
                         done.fetch_add(1, Ordering::Relaxed);
+                        counted.set(counted.get() + 1);
                     }
                     drop(stdin);
                     let st = ff.wait().map_err(e("ffmpeg"))?;
+                    ff_child = None;
                     let err = err_reader.join().unwrap_or_default();
                     if !st.success() {
                         crate::bail!("ffmpeg (fatia {ci}) falhou: {}", err.chars().rev().take(600).collect::<String>().chars().rev().collect::<String>());
+                    }
+                    Ok(())
+                    };
+                    let res = attempt();
+                    if let Some(mut c) = ff_child.take() {
+                        let _ = c.kill();
+                        let _ = c.wait();
+                    }
+                    match res {
+                        Ok(()) => break,
+                        Err(err) if tries < 2 && err.contains("navegador caiu") && failed.lock().unwrap().is_none() => {
+                            tries += 1;
+                            log(&format!("{err}; abrindo outro navegador e refazendo a fatia {ci} (tentativa {})", tries + 1));
+                            done.fetch_sub(counted.get(), Ordering::Relaxed);
+                            page = None;
+                            pos = i64::MIN;
+                        }
+                        Err(err) => return Err(err),
+                    }
                     }
                 }
                 if std::env::var_os("MOTION_STUDIO_PERFIL").is_some() {
@@ -293,6 +322,7 @@ pub fn render_video(job: &VideoJob) -> R<VideoOut> {
         }
     }
     if let Some(err) = failed.lock().unwrap().take() {
+        let _ = std::fs::remove_dir_all(&seg_dir);
         return Err(err);
     }
     let capture_s = t0.elapsed().as_secs_f64();
@@ -305,11 +335,12 @@ pub fn render_video(job: &VideoJob) -> R<VideoOut> {
         txt.push_str(&format!("file '{}'\n", p.to_string_lossy().replace('\\', "/").replace('\'', "'\\''")));
     }
     std::fs::write(&list, txt).map_err(e("lista das fatias"))?;
-    util::run_ok(
+    let joined = util::run_ok(
         ffmpeg()?,
         &s(&["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", &list.to_string_lossy(), "-c", "copy", "-movflags", "+faststart", &job.out_mp4.to_string_lossy()]),
-    )?;
+    );
     let _ = std::fs::remove_dir_all(&seg_dir);
+    joined?;
     let small: Vec<GrayImage> = small.lock().unwrap().iter().map(|x| x.clone().unwrap_or_else(|| GrayImage::new(68, 120))).collect();
     let pops = pops(&small, fps);
     let frame_hashes = if job.hashes { hashes.lock().unwrap().clone() } else { vec![] };

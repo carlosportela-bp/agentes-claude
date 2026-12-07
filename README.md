@@ -37,15 +37,24 @@ de pulos, master H.264 High 4.0 yuv420p bt709 AAC 48 kHz +faststart, cópia 720p
 Medido no criativo real `ref-filme` (17,5 s, 1080x1920, desfoque 3 = 1575 subquadros, voz, trilha e 21 efeitos), num
 notebook i5-10210U (4 núcleos, 8 GB):
 
-| motor | tempo total |
-|---|---|
-| Python (sequencial) | 342 s |
-| Rust, 4 workers (padrão nesta máquina) | 139 s (**2,5× mais rápido**) |
-| Rust, 8 workers | 146 s (a CPU já está cheia com 4) |
+Duas rodadas na mesma máquina, com outros renders de vídeo de outras sessões rodando ao mesmo tempo (8 a 19 processos
+de vídeo); a rodada A foi a menos carregada, a B mais (até 44% de CPU antes de começar).
 
-Em máquina com mais núcleos o ganho cresce com `--workers`. Comparação quadro a quadro com o vídeo do Python: PSNR
-médio de 49 dB (mínimo 41,9 dB), visualmente igual. Entre 1 e 4 workers: 433 de 525 quadros idênticos byte a byte e o resto
-com PSNR ≥ 46 dB; essa pequena variação também aparece entre duas execuções iguais (é do raster do Chrome, não das fatias).
+| motor | rodada A | rodada B | PSNR médio / SSIM médio contra o Python |
+|---|---|---|---|
+| Python (sequencial) | 304 s | 314 s | referência |
+| Rust, 1 worker | 216 s | 192 s | 51,2 dB / 0,9966 |
+| Rust, 2 workers | 120 s (**2,5× mais rápido**) | 136 s* | 51,4 dB / 0,9966 |
+| Rust, 4 workers (padrão nesta máquina) | 110 s (**2,8×**) | 136 s | 50,7 dB / 0,9963 |
+| Rust, 8 workers | 117 s | 145 s | 49,8 dB / 0,9960 |
+
+\* na rodada B o navegador de um worker caiu no fim (máquina sobrecarregada); desde então o motor abre outro navegador
+e refaz só aquela fatia (testado derrubando um navegador de propósito: vídeo completo, mesma qualidade).
+
+Qualidade: fora o quadro 0 (o Python escurece o primeiro quadro no desfoque; o Rust não), nenhum quadro fica abaixo de
+40 dB contra o Python. Nas emendas entre fatias nenhum quadro pula ou repete, o áudio tem 0 ms de atraso, os 525 quadros
+batem e o master sai igual ao do Python: H.264 High 4.0, yuv420p, bt709, AAC 48 kHz, -16 LUFS, faststart. Com 4 núcleos o
+ganho para em ~4 workers; em máquina com mais núcleos cresce com `--workers`.
 
 ```powershell
 cargo build --release --manifest-path motion-studio\Cargo.toml     # ou: .\instalar.ps1 (compila e instala)

@@ -919,13 +919,14 @@ pub fn by_bpm(bpm: f64) -> &'static Style {
 
 /// Ordena os estilos pela emoção pedida (palavras do roteiro ou do briefing).
 pub fn rank(query: &str) -> Vec<(&'static Style, usize)> {
-    let q = query.to_lowercase();
+    // palavra inteira: "ia" não casa com "família"; tags de duas palavras casam como expressão
+    let norm: String = query.to_lowercase().chars().map(|c| if c.is_alphanumeric() || c == '-' { c } else { ' ' }).collect();
+    let q = format!(" {} ", norm.split_whitespace().collect::<Vec<_>>().join(" "));
+    let has = |t: &str| q.contains(&format!(" {t} "));
     let mut v: Vec<(&Style, usize)> = STYLES
         .iter()
         .map(|s| {
-            let score = s.tags.iter().filter(|t| q.contains(*t)).count() * 3
-                + s.emocao.split(", ").filter(|t| q.contains(*t)).count() * 2
-                + usize::from(q.contains(s.id));
+            let score = s.tags.iter().filter(|t| has(t)).count() * 3 + s.emocao.split(", ").filter(|t| has(t)).count() * 2 + usize::from(has(s.id));
             (s, score)
         })
         .collect();

@@ -73,28 +73,37 @@ impl Browser {
             .stdout(Stdio::null())
             .stderr(Stdio::null());
         let mut child = c.spawn().map_err(e(&format!("não abri o navegador {}", exe.display())))?;
-        let port_file = profile.join("DevToolsActivePort");
-        let t0 = Instant::now();
-        let (port, path) = loop {
-            if let Ok(txt) = std::fs::read_to_string(&port_file) {
-                let mut l = txt.lines();
-                if let (Some(p), Some(pa)) = (l.next(), l.next()) {
-                    if let Ok(p) = p.trim().parse::<u16>() {
-                        break (p, pa.trim().to_string());
+        let connect = || -> R<(WebSocket<TcpStream>, u16, String)> {
+            let port_file = profile.join("DevToolsActivePort");
+            let t0 = Instant::now();
+            let (port, path) = loop {
+                if let Ok(txt) = std::fs::read_to_string(&port_file) {
+                    let mut l = txt.lines();
+                    if let (Some(p), Some(pa)) = (l.next(), l.next()) {
+                        if let Ok(p) = p.trim().parse::<u16>() {
+                            break (p, pa.trim().to_string());
+                        }
                     }
                 }
-            }
-            if t0.elapsed() > Duration::from_secs(30) {
-                let _ = child.kill();
-                let _ = child.wait();
-                let _ = std::fs::remove_dir_all(&profile);
-                return Err(format!("o navegador {} não respondeu em 30 s", exe.display()));
-            }
-            std::thread::sleep(Duration::from_millis(30));
+                if t0.elapsed() > Duration::from_secs(30) {
+                    return Err(format!("o navegador {} não respondeu em 30 s", exe.display()));
+                }
+                std::thread::sleep(Duration::from_millis(30));
+            };
+            let stream = TcpStream::connect(("127.0.0.1", port)).map_err(e("conexão com o navegador"))?;
+            stream.set_nodelay(true).ok();
+            let (ws, _) = client(format!("ws://127.0.0.1:{port}{path}"), stream).map_err(e("websocket do navegador"))?;
+            Ok((ws, port, path))
         };
-        let stream = TcpStream::connect(("127.0.0.1", port)).map_err(e("conexão com o navegador"))?;
-        stream.set_nodelay(true).ok();
-        let (ws, _) = client(format!("ws://127.0.0.1:{port}{path}"), stream).map_err(e("websocket do navegador"))?;
+        let ws = match connect() {
+            Ok((ws, ..)) => ws,
+            Err(err) => {
+                kill_tree(&mut child);
+                let _ = std::fs::remove_dir_all(&profile);
+                return Err(err);
+            }
+        };
+        // daqui em diante o Drop do Browser fecha o navegador e apaga o perfil, mesmo se der erro
         let mut b = Browser { child, profile, ws, next_id: 0, session: None, console: vec![], loaded: false };
         let t = b.call("Target.createTarget", json!({"url": "about:blank"}))?;
         let tid = t["targetId"].as_str().ok_or("sem targetId")?.to_string();
@@ -209,11 +218,29 @@ impl Browser {
     }
 }
 
+/// Fecha o navegador e os processos filhos dele (no Windows o kill só pega o principal).
+fn kill_tree(child: &mut Child) {
+    if let Ok(Some(_)) = child.try_wait() {
+        return;
+    }
+    #[cfg(windows)]
+    {
+        let _ = cmd(std::path::Path::new("taskkill"))
+            .args(["/T", "/F", "/PID", &child.id().to_string()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 impl Drop for Browser {
     fn drop(&mut self) {
+        self.session = None; // Browser.close é comando do navegador, não da aba
+        let _ = self.call_t("Browser.close", json!({}), Duration::from_secs(3));
         let _ = self.ws.close(None);
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        kill_tree(&mut self.child);
         for _ in 0..20 {
             if std::fs::remove_dir_all(&self.profile).is_ok() || !self.profile.exists() {
                 break;

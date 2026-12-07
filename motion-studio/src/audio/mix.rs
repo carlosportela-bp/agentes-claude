@@ -198,6 +198,17 @@ pub struct MixIn<'a> {
     pub looped: bool,
 }
 
+pub fn music_dirs() -> Vec<PathBuf> {
+    vec![data_dir().join("musicas"), home().join(".claude").join("musicas")]
+}
+
+/// O arquivo aparece numa linha da tabela do LICENCAS.md da pasta dele?
+pub fn licensed(p: &Path) -> bool {
+    let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let reg = p.with_file_name("LICENCAS.md");
+    std::fs::read_to_string(reg).map(|t| t.lines().any(|l| l.trim_start().starts_with('|') && l.contains(&name))).unwrap_or(false)
+}
+
 /// Resolve a trilha: (esquerdo, direito, descrição, batida em s)
 pub fn music_track(spec: &str, total: f64, seed: u64, keys: &[f64], page_bpm: Option<f64>, base: &Path) -> R<Option<(Vec<f32>, Vec<f32>, String, Option<f64>)>> {
     let spec = spec.trim();
@@ -214,14 +225,18 @@ pub fn music_track(spec: &str, total: f64, seed: u64, keys: &[f64], page_bpm: Op
         let (l, r) = music::generate(st, total, seed, keys);
         return Ok(Some((l, r, format!("gerada: {} ({}, {} BPM)", st.id, st.nome, st.bpm), Some(60.0 / st.bpm))));
     }
-    // arquivo licenciado (caminho relativo à página ou dentro de musicas/)
+    // arquivo: o da pessoa (caminho relativo à página ou absoluto) ou um da biblioteca musicas/, que só vale se
+    // estiver registrado no LICENCAS.md da mesma pasta
     let mut p = PathBuf::from(spec);
     if !p.is_absolute() {
-        let cands = [base.join(spec), data_dir().join("musicas").join(spec), home().join(".claude").join("musicas").join(spec)];
-        p = cands.into_iter().find(|c| c.is_file()).unwrap_or(p);
+        let lib = music_dirs().into_iter().map(|d| d.join(spec));
+        p = std::iter::once(base.join(spec)).chain(lib).find(|c| c.is_file()).unwrap_or(p);
     }
     if !p.is_file() {
         crate::bail!("trilha '{spec}' não existe: use um estilo de `motion-studio musicas` ou um arquivo licenciado");
+    }
+    if music_dirs().iter().any(|d| p.parent().map(|x| x == d.as_path()).unwrap_or(false)) && !licensed(&p) {
+        crate::bail!("{} está em musicas/ mas não está registrada em LICENCAS.md (autor, fonte, licença): registre antes de usar", spec);
     }
     let st = load_audio(&p, false)?;
     let m = st.len() / 2;
@@ -360,8 +375,9 @@ pub fn build_mix(m: &MixIn, base: &Path) -> R<(PathBuf, Value)> {
     let out = m.out_dir.join("mix.wav");
     let normalized = m.voice.is_some() || music_kind != "none";
     if normalized {
-        loudnorm_2pass(&raw, &out, -16.0, -1.5, "alimiter=limit=0.84:level=false")?;
+        let r = loudnorm_2pass(&raw, &out, -16.0, -1.5, "alimiter=limit=0.84:level=false");
         let _ = std::fs::remove_file(&raw);
+        r?;
     } else {
         std::fs::rename(&raw, &out).map_err(e("mix"))?;
     }

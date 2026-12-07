@@ -26,11 +26,14 @@ if ($LASTEXITCODE -ge 8) { throw "Falha ao copiar o motor (robocopy $LASTEXITCOD
 Write-Host "Instalado. O que existia antes ficou em $backup"
 
 # motor em Rust (motion-studio): compila se o Rust estiver instalado; sem ele, o motor Python continua funcionando
-$cargo = Get-Command cargo -ErrorAction SilentlyContinue
-if (-not $cargo -and (Test-Path "$env:USERPROFILE\.cargo\bin\cargo.exe")) { $cargo = Get-Item "$env:USERPROFILE\.cargo\bin\cargo.exe" }
+# caminho completo do cargo.exe: no PATH ou na pasta padrao do rustup (instalado mas fora do PATH)
+$cargo = $null
+$c = Get-Command cargo -ErrorAction SilentlyContinue
+if ($c) { $cargo = $c.Source }
+elseif (Test-Path "$env:USERPROFILE\.cargo\bin\cargo.exe") { $cargo = "$env:USERPROFILE\.cargo\bin\cargo.exe" }
 if ($cargo) {
     Write-Host "Compilando o motor rapido (motion-studio), leva alguns minutos na primeira vez..."
-    & $cargo.Source build --release --manifest-path (Join-Path $repo "motion-studio\Cargo.toml")
+    & $cargo build --release --manifest-path (Join-Path $repo "motion-studio\Cargo.toml")
     if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o motion-studio" }
     New-Item -ItemType Directory -Force (Join-Path $motor "bin") | Out-Null
     Copy-Item (Join-Path $repo "motion-studio\target\release\motion-studio.exe") (Join-Path $motor "bin\motion-studio.exe") -Force

@@ -103,7 +103,8 @@ rodadas; ponha o que muda na TAREFA.
    --cortes <tempos>` e a correção proposta) e worker "técnico" (ffprobe, tamanhos, 720p, LUFS). Corrija, re-renderize
    se precisar e mande a prévia à pessoa (OK 3).
 
-Limites: no máximo 4 workers ao mesmo tempo (8 GB de memória segura isso); um render por vez; worker nunca edita
+Limites: no máximo 4 workers ao mesmo tempo, cada um com `--workers 1` nos `stills` e `tiras` (cada navegador ocupa
+uns 300 a 500 MB; 4 workers com 1 navegador cabem em 8 GB); um render por vez, e nenhum worker rodando enquanto ele grava; worker nunca edita
 `pagina.html` nem arquivo de outro worker; quem decide e fala com a pessoa é sempre você.
 
 ## Ferramentas

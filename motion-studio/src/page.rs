@@ -57,7 +57,7 @@ const CLOCK_JS: &str = r#"
     if (v.__cur === i) return;
     const url = m.base + String(i + 1).padStart(6, "0") + ".jpg";
     const img = new Image(); img.src = url;
-    try { await img.decode(); } catch (e) {}
+    try { await img.decode(); } catch (e) { console.error('quadro de vídeo não carregou: ' + url); }
     v.style.backgroundImage = `url("${url}")`; v.__cur = i;
   };
 })();
@@ -141,6 +141,18 @@ fn url_to_path(url: &str) -> Option<std::path::PathBuf> {
     p.is_file().then_some(p)
 }
 
+/// Apaga caches de quadros sem uso há mais de 7 dias (e sobras de extrações interrompidas há mais de 1 dia).
+fn clean_cache(root: &Path) {
+    let Ok(rd) = std::fs::read_dir(root) else { return };
+    for d in rd.flatten() {
+        let age = d.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).map(|x| x.as_secs()).unwrap_or(0);
+        let tmp = d.file_name().to_string_lossy().contains(".tmp-");
+        if age > if tmp { 86_400 } else { 7 * 86_400 } {
+            let _ = std::fs::remove_dir_all(d.path());
+        }
+    }
+}
+
 /// Quadros do vídeo em JPEG (q2) numa pasta de cache por caminho + tamanho + data: (pasta, fps, quadros).
 /// Um worker extrai; os outros esperam e reaproveitam.
 fn video_frames(src: &Path) -> R<(std::path::PathBuf, f64, usize)> {
@@ -153,7 +165,9 @@ fn video_frames(src: &Path) -> R<(std::path::PathBuf, f64, usize)> {
         h ^= b as u64;
         h = h.wrapping_mul(0x100000001b3);
     }
-    let dir = std::env::temp_dir().join("motion-studio-cache").join(format!("{h:016x}"));
+    let root = std::env::temp_dir().join("motion-studio-cache");
+    clean_cache(&root);
+    let dir = root.join(format!("{h:016x}"));
     let meta = dir.join("quadros.json");
     if let Some(v) = std::fs::read_to_string(&meta).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) {
         return Ok((dir, v["fps"].as_f64().unwrap_or(30.0), v["n"].as_u64().unwrap_or(0) as usize));
@@ -171,7 +185,9 @@ fn video_frames(src: &Path) -> R<(std::path::PathBuf, f64, usize)> {
         _ => "bt709",
     };
     let vf = format!("scale=in_color_matrix={matrix}:in_range=auto:out_color_matrix=bt601:out_range=pc,format=yuvj444p");
-    let _ = std::fs::remove_dir_all(&dir);
+    // extrai numa pasta própria deste processo e só depois renomeia: dois processos ao mesmo tempo não se atrapalham
+    let final_dir = dir;
+    let dir = root.join(format!("{h:016x}.tmp-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0)));
     std::fs::create_dir_all(&dir).map_err(e("cache de quadros"))?;
     let t0 = std::time::Instant::now();
     crate::util::run_ok(
@@ -183,7 +199,15 @@ fn video_frames(src: &Path) -> R<(std::path::PathBuf, f64, usize)> {
     if n == 0 {
         crate::bail!("nenhum quadro extraído");
     }
-    std::fs::write(&meta, json!({"fps": fps, "n": n, "src": src}).to_string()).map_err(e("cache de quadros"))?;
+    std::fs::write(dir.join("quadros.json"), json!({"fps": fps, "n": n, "src": src}).to_string()).map_err(e("cache de quadros"))?;
+    if std::fs::rename(&dir, &final_dir).is_err() {
+        // outro processo terminou antes: usa o dele
+        let _ = std::fs::remove_dir_all(&dir);
+        if !meta.is_file() {
+            crate::bail!("cache de quadros em uso");
+        }
+    }
+    let dir = final_dir;
     crate::util::log(&format!("vídeo {}: {n} quadros extraídos em {:.1}s", src.file_name().unwrap_or_default().to_string_lossy(), t0.elapsed().as_secs_f64()));
     Ok((dir, fps, n))
 }
@@ -280,8 +304,12 @@ impl Page {
             };
             let base = file_url(&dir) + "/";
             let js = format!(
-                r#"((from, m) => {{ let k = 0; for (const v of document.querySelectorAll('video')) {{
+                r#"(async (from, m) => {{ let k = 0; for (const v of document.querySelectorAll('video')) {{
                   if ((v.currentSrc || v.src) !== from) continue;
+                  if (v.readyState < 1) await new Promise(res => {{ v.addEventListener('loadedmetadata', res, {{once: true}}); window.__realSetTimeout(res, 5000); }});
+                  // sem o src o <video> perde o tamanho natural: os atributos width/height guardam o mesmo tamanho
+                  // (o CSS da página continua mandando quando define largura/altura)
+                  if (v.videoWidth && !v.hasAttribute('width') && !v.hasAttribute('height')) {{ v.setAttribute('width', v.videoWidth); v.setAttribute('height', v.videoHeight); }}
                   const cs = getComputedStyle(v), fit = cs.objectFit;
                   v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); for (const so of [...v.querySelectorAll('source')]) so.remove(); v.load();
                   v.__mvf = m; v.__cur = -1;

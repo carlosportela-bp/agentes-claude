@@ -86,3 +86,22 @@ fn grade_de_batidas() {
     let fora: Vec<f64> = v.iter().map(|x| x["corte"].as_f64().unwrap()).collect();
     assert_eq!(fora, vec![2.4]);
 }
+
+#[test]
+fn emocao_usa_palavra_inteira() {
+    // "ia" (tech) não pode pontuar por causa de "família" ou "história"
+    let r = music::rank("história de família");
+    let tech = r.iter().find(|(s, _)| s.id == "tech").unwrap().1;
+    assert_eq!(tech, 0);
+    assert_eq!(music::rank("vídeo sobre ia no trabalho")[0].0.id, "tech");
+}
+
+#[test]
+fn musica_de_terceiro_so_com_registro() {
+    let d = std::env::temp_dir().join("ms-teste-licenca");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("LICENCAS.md"), "| arquivo | autor |\n|---|---|\n| livre.mp3 | Fulano | CC0 |\n").unwrap();
+    assert!(crate::audio::mix::licensed(&d.join("livre.mp3")));
+    assert!(!crate::audio::mix::licensed(&d.join("pirata.mp3")));
+    let _ = std::fs::remove_dir_all(&d);
+}

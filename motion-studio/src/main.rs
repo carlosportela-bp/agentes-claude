@@ -188,16 +188,21 @@ fn cmd_musicas(a: &Args) -> Value {
         music::STYLES.iter().map(style_json).collect()
     };
     // arquivos licenciados que a pessoa colocou em musicas/
-    for d in [util::data_dir().join("musicas"), util::home().join(".claude").join("musicas")] {
+    let mut blocked = vec![];
+    for d in mix::music_dirs() {
         if let Ok(rd) = std::fs::read_dir(&d) {
             for p in rd.flatten().map(|x| x.path()) {
                 if matches!(p.extension().and_then(|x| x.to_str()), Some("mp3" | "wav" | "ogg" | "flac" | "m4a")) {
-                    out.push(json!({"id": p.file_name().unwrap().to_string_lossy(), "arquivo": p, "licenca": "ver LICENCAS.md na mesma pasta"}));
+                    if mix::licensed(&p) {
+                        out.push(json!({"id": p.file_name().unwrap().to_string_lossy(), "arquivo": p, "licenca": "registrada em LICENCAS.md"}));
+                    } else {
+                        blocked.push(p);
+                    }
                 }
             }
         }
     }
-    json!({"trilhas": out, "como_usar": "Na página: window.MUSIC = \"<id>\" e MV.bpm = <bpm> (cortes em múltiplos de batida_s). Ou --musica <id> no comando video."})
+    json!({"trilhas": out, "bloqueadas_sem_licenca": blocked, "como_usar": "Na página: window.MUSIC = \"<id>\" e MV.bpm = <bpm> (cortes em múltiplos de batida_s). Ou --musica <id> no comando video."})
 }
 
 fn cmd_musica(a: &Args) -> R<Value> {
@@ -291,14 +296,25 @@ fn cmd_video(a: &Args) -> R<Value> {
         chunk_frames: a.num("pedaco").map(|x| x as usize).unwrap_or(0),
         hashes: a.flag("hash"),
     };
-    let vr = render::render_video(&job)?;
+    let vr = render::render_video(&job);
     let (mix_r, audio_s) = audio.join().map_err(|_| "a thread de áudio caiu".to_string())?;
-    let (mix_path, arep) = mix_r?;
+    let vr = vr?;
+    let (mix_path, arep) = match mix_r {
+        Ok(x) => x,
+        Err(err) => {
+            let _ = std::fs::remove_file(&video_only);
+            return Err(err);
+        }
+    };
     log("juntando vídeo e áudio");
     let final_ = out_dir.join(format!("{name}.mp4"));
     let tmp = out_dir.join(format!("{name}_tmp.mp4"));
-    render::mux(&video_only, Some(&mix_path), dur, &tmp)?;
+    let muxed = render::mux(&video_only, Some(&mix_path), dur, &tmp);
     let _ = std::fs::remove_file(&video_only);
+    if let Err(err) = muxed {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(err);
+    }
     let pv = util::probe(&tmp);
     let v = pv["streams"].as_array().and_then(|s| s.iter().find(|x| x["codec_type"] == "video").cloned()).unwrap_or(json!({}));
     if !v.is_object() || v.get("codec_name").is_none() {
@@ -326,7 +342,7 @@ fn cmd_video(a: &Args) -> R<Value> {
         "video_720p": small, "audio": arep, "contact_sheet": if a.flag("sem-folha") { Value::Null } else { json!(sheet_png) },
         "page_console": vr.console, "single_frame_pops_at_s": vr.pops.iter().take(20).collect::<Vec<_>>(),
         "cuts_off_beat": off,
-        "checks": {"no_single_frame_pops": vr.pops.is_empty(), "fits_instagram": true, "fits_web_page_36mb": size_mb < 36.0, "fits_whatsapp_16mb": size_mb < 16.0},
+        "checks": {"no_single_frame_pops": vr.pops.is_empty(), "fits_instagram_reels_90s": dur <= 90.0 && size_mb < 4000.0, "fits_web_page_36mb": size_mb < 36.0, "fits_whatsapp_16mb": size_mb < 16.0},
         "workers": vr.workers, "frames": vr.frames, "motion_blur": blur,
         "tempos_s": {"captura_e_codificacao": (vr.capture_s * 10.0).round() / 10.0, "audio_em_paralelo": (audio_s * 10.0).round() / 10.0},
         "render_time_s": (t0.elapsed().as_secs_f64() * 10.0).round() / 10.0,
