@@ -401,7 +401,12 @@ pub fn compare(a: &Path, b: &Path) -> R<Value> {
     Ok(json!({"frames": vals.len(), "psnr_min_db": if vals.is_empty() { 0.0 } else { min }, "worst_frames": worst, "summary": avg_line.trim()}))
 }
 
-/// Erro que justifica abrir outro navegador e refazer a fatia: caiu, travou (não respondeu) ou não aceita mais comandos.
+/// Erro que justifica abrir outro navegador e refazer a fatia: o navegador caiu, travou, não aceita comandos, não
+/// subiu a tempo, ou a aba morreu. Não vale para navegador ausente/que nem executa (repetir não ajuda) nem para ffmpeg.
 pub(crate) fn browser_lost(err: &str) -> bool {
-    err.contains("navegador caiu") || err.contains("o navegador não respondeu") || err.contains("enviar ao navegador")
+    if err.contains("Nenhum navegador encontrado") || err.contains("não abri o navegador") {
+        return false;
+    }
+    err.contains("navegador")
+        || ["Target closed", "Target crashed", "Session with given id not found", "No target with given id"].iter().any(|m| err.contains(m))
 }

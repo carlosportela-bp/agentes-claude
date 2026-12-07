@@ -112,5 +112,10 @@ fn refaz_fatia_quando_navegador_cai_ou_trava() {
     assert!(browser_lost("navegador caiu: IO error"));
     assert!(browser_lost("o navegador não respondeu a Page.captureScreenshot em 120 s"));
     assert!(browser_lost("enviar ao navegador: broken pipe"));
+    assert!(browser_lost("o navegador C:/x/chrome.exe não respondeu em 30 s"));
+    assert!(browser_lost("conexão com o navegador: recusada"));
+    assert!(browser_lost("Page.captureScreenshot: Target closed"));
     assert!(!browser_lost("ffmpeg (fatia 3) falhou: sem espaço"));
+    assert!(!browser_lost("o ffmpeg fechou a entrada"));
+    assert!(!browser_lost("não abri o navegador C:/x/chrome.exe: arquivo não encontrado"));
 }
